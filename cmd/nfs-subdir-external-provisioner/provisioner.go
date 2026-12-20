@@ -21,6 +21,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -272,8 +273,8 @@ func getIdFromString(id string) (int, error) {
 	if err != nil {
 		return 0, fmt.Errorf("invalid id %s: %v", id, err)
 	}
-	if idInt < 0 || idInt > 65535 {
-		return 0, fmt.Errorf("id must be between 0 and 65535, got %s", id)
+	if idInt < 0 || idInt > math.MaxInt32 {
+		return 0, fmt.Errorf("id must be between 0 and %d, got %s", math.MaxInt32, id)
 	}
 	return idInt, nil
 }
