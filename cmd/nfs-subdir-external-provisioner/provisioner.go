@@ -77,9 +77,12 @@ func (meta *pvcMetadata) stringParser(str string) string {
 }
 
 const (
-	mountPath        = "/persistentvolumes"
 	annotationPrefix = "k8s-sigs.io"
 )
+
+// mountPath is where the NFS share is mounted inside the provisioner. It is a
+// variable so tests can point it at a temporary directory.
+var mountPath = "/persistentvolumes"
 
 var _ controller.Provisioner = &nfsProvisioner{}
 
@@ -227,6 +230,12 @@ func (p *nfsProvisioner) Delete(ctx context.Context, volume *v1.PersistentVolume
 	}
 
 	archivePath := filepath.Join(mountPath, "archived-"+basePath)
+	// The directory name is not unique when pathPattern is used, e.g. "ns1/data"
+	// and "ns2/data", or a PVC that was deleted and created again with the same
+	// name. Add the PV name so the rename does not fail on an existing archive.
+	if _, err := os.Lstat(archivePath); err == nil {
+		archivePath = archivePath + "-" + volume.Name
+	}
 	glog.V(4).Infof("archiving path %s to %s", oldPath, archivePath)
 	return os.Rename(oldPath, archivePath)
 }
